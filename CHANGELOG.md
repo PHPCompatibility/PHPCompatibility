@@ -38,7 +38,9 @@ Legend to the icons used: https://github.com/PHPCompatibility/PHPCompatibility/p
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+- PHP 8.1-8.5:
+    * :star2: New `PHPCompatibility.Classes.ForbiddenReadonlyPropertyDefaults` sniff. Readonly properties (and all properties of a readonly class) cannot have a default value.
 
 
 ## [10.0.0-alpha3] - 2026-11-17
