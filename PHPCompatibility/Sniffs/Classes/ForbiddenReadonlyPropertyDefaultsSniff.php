@@ -17,16 +17,6 @@ use PHPCSUtils\Exceptions\ValueError;
 use PHPCSUtils\Tokens\Collections;
 use PHPCSUtils\Utils\ObjectDeclarations;
 use PHPCSUtils\Utils\Variables;
-use const T_ANON_CLASS;
-use const T_CLASS;
-use const T_CLOSE_CURLY_BRACKET;
-use const T_CLOSE_TAG;
-use const T_COMMA;
-use const T_EQUAL;
-use const T_READONLY;
-use const T_OPEN_CURLY_BRACKET;
-use const T_SEMICOLON;
-use const T_WHITESPACE;
 
 /**
  * Detects readonly properties which have a default value.
@@ -57,21 +47,29 @@ final class ForbiddenReadonlyPropertyDefaultsSniff extends Sniff
      * Returns an array of tokens this test wants to listen for.
      *
      * @since 10.0.0
+     *
+     * @return array<int|string>
      */
     public function register(): array
     {
         return Collections::ooPropertyScopes();
     }
-    
+
     /**
      * Processes this test, when one of its tokens is encountered.
      *
      * @since 10.0.0
+     *
+     * @param \PHP_CodeSniffer\Files\File $phpcsFile The file being scanned.
+     * @param int                         $stackPtr  The position of the current token in the
+     *                                               stack passed in $tokens.
+     *
+     * @return void
      */
     public function process(File $phpcsFile, int $stackPtr): void
     {
-        // This should run between 8.1 (introduction of readonly) 
-        // and 8.6 (default values are possible)
+        // This should run between 8.1 (introduction of readonly)
+        // and 8.6 (default values are possible).
         if (ScannedCode::shouldRunOnOrAbove('8.1') === false) {
             return;
         }
@@ -114,19 +112,24 @@ final class ForbiddenReadonlyPropertyDefaultsSniff extends Sniff
      * Determine whether the OO structure is declared as a readonly class.
      *
      * @since 10.0.0
+     *
+     * @param \PHP_CodeSniffer\Files\File $phpcsFile The file being scanned.
+     * @param int                         $stackPtr  The position of the OO structure token.
+     *
+     * @return bool
      */
     private function isReadonlyClass(File $phpcsFile, int $stackPtr): bool
     {
         $tokens = $phpcsFile->getTokens();
 
-        if ($tokens[$stackPtr]['code'] === T_CLASS) {
+        if ($tokens[$stackPtr]['code'] === \T_CLASS) {
             $classProperties = ObjectDeclarations::getClassProperties($phpcsFile, $stackPtr);
             return $classProperties['is_readonly'];
         }
 
-        if ($tokens[$stackPtr]['code'] === T_ANON_CLASS) {
-            $prevToken = $phpcsFile->findPrevious(T_WHITESPACE, ($stackPtr - 1), null, true);
-            return ($prevToken !== false && $tokens[$prevToken]['code'] === T_READONLY);
+        if ($tokens[$stackPtr]['code'] === \T_ANON_CLASS) {
+            $prevToken = $phpcsFile->findPrevious(\T_WHITESPACE, ($stackPtr - 1), null, true);
+            return ($prevToken !== false && $tokens[$prevToken]['code'] === \T_READONLY);
         }
 
         // Interfaces, traits and enums cannot be declared readonly.
@@ -140,21 +143,26 @@ final class ForbiddenReadonlyPropertyDefaultsSniff extends Sniff
      * before the variable name's declaration ends (at a comma, semicolon or brace).
      *
      * @since 10.0.0
+     *
+     * @param \PHP_CodeSniffer\Files\File $phpcsFile The file being scanned.
+     * @param int                         $varToken  The stack pointer to the property variable.
+     *
+     * @return bool
      */
     private function hasDefaultValue(File $phpcsFile, int $varToken): bool
     {
         $tokens = $phpcsFile->getTokens();
 
         $endTokens = [
-            T_COMMA                => true,
-            T_SEMICOLON            => true,
-            T_OPEN_CURLY_BRACKET   => true,
-            T_CLOSE_CURLY_BRACKET  => true,
-            T_CLOSE_TAG            => true,
+            \T_COMMA               => true,
+            \T_SEMICOLON           => true,
+            \T_OPEN_CURLY_BRACKET  => true,
+            \T_CLOSE_CURLY_BRACKET => true,
+            \T_CLOSE_TAG           => true,
         ];
 
         for ($i = ($varToken + 1); isset($tokens[$i]); $i++) {
-            if ($tokens[$i]['code'] === T_EQUAL) {
+            if ($tokens[$i]['code'] === \T_EQUAL) {
                 return true;
             }
 
