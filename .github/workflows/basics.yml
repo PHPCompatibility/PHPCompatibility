@@ -176,28 +176,28 @@ jobs:
       contents: read # To clone the repo.
 
     name: 'Lint Markdown'
-    uses: PHPCSStandards/.github/.github/workflows/reusable-markdownlint.yml@5a8a6fcf1ac33b3ec6d7b826c0f319eaa83581ff # v1.3.1
+    uses: PHPCSStandards/.github/.github/workflows/reusable-markdownlint.yml@7954ef34252bc52caee65e3a7f8a2ae761c66d08 # v1.3.2
 
   remark:
     permissions:
       contents: read # To clone the repo.
 
     name: 'QA Markdown'
-    uses: PHPCSStandards/.github/.github/workflows/reusable-remark.yml@5a8a6fcf1ac33b3ec6d7b826c0f319eaa83581ff # v1.3.1
+    uses: PHPCSStandards/.github/.github/workflows/reusable-remark.yml@7954ef34252bc52caee65e3a7f8a2ae761c66d08 # v1.3.2
 
   pinact:
     permissions:
       contents: read # To clone the repo.
 
     name: 'Run Pinact'
-    uses: PHPCSStandards/.github/.github/workflows/reusable-pinact.yml@5a8a6fcf1ac33b3ec6d7b826c0f319eaa83581ff # v1.3.1
+    uses: PHPCSStandards/.github/.github/workflows/reusable-pinact.yml@7954ef34252bc52caee65e3a7f8a2ae761c66d08 # v1.3.2
 
   yamllint:
     permissions:
       contents: read # To clone the repo.
 
     name: 'Lint Yaml'
-    uses: PHPCSStandards/.github/.github/workflows/reusable-yamllint.yml@5a8a6fcf1ac33b3ec6d7b826c0f319eaa83581ff # v1.3.1
+    uses: PHPCSStandards/.github/.github/workflows/reusable-yamllint.yml@7954ef34252bc52caee65e3a7f8a2ae761c66d08 # v1.3.2
     with:
       strict: true
 
@@ -208,4 +208,4 @@ jobs:
     # The properties in the PHPCS Tokens class have been deprecated.
     # The code in this repository should always use the constants instead.
     name: 'Find use of Tokens properties'
-    uses: PHPCSStandards/.github/.github/workflows/reusable-findtokenprops.yml@5a8a6fcf1ac33b3ec6d7b826c0f319eaa83581ff # v1.3.1
+    uses: PHPCSStandards/.github/.github/workflows/reusable-findtokenprops.yml@7954ef34252bc52caee65e3a7f8a2ae761c66d08 # v1.3.2
