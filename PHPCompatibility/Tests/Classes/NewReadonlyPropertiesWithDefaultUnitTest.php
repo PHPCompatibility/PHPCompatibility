@@ -49,28 +49,7 @@ final class NewReadonlyPropertiesWithDefaultUnitTest extends BaseSniffTestCase
      */
     public static function dataNewReadonlyPropertiesWithDefault()
     {
-        return [
-            // Readonly class (PHP 8.2+): every property is readonly.
-            [7],
-            [8],
-            [9],
-            [14],
-            // Readonly keyword on the property.
-            [23],
-            [24],
-            [25],
-            [27],
-            [28],
-            [29],
-            // Trait and anonymous class.
-            [55],
-            [59],
-            [64],
-            // Readonly property with property hooks (PHP 8.4).
-            [99],
-            // Interface with a hooked readonly property that has a default.
-            [122],
-        ];
+        return self::getMarkedLines('// ERROR');
     }
 
 
@@ -98,51 +77,47 @@ final class NewReadonlyPropertiesWithDefaultUnitTest extends BaseSniffTestCase
      */
     public static function dataNoFalsePositives()
     {
-        return [
-            // Readonly class without defaults.
-            [10],
-            [18],
-            [19],
-            // Readonly property without a default.
-            [26],
-            // Non-readonly properties, with and without defaults.
-            [33],
-            [34],
-            [35],
-            [37],
-            // Constructor promotion: parameter defaults are allowed.
-            [42],
-            [43],
-            [44],
-            [50],
-            [107],
-            [108],
-            [114],
-            [115],
-            [70],
-            // Trait: readonly property without a default, and non-readonly property with a default.
-            [65],
-            [66],
-            // Interface and enum: constants, cases and methods, no properties.
-            [75],
-            [80],
-            [81],
-            // Property hooks without readonly, with and without defaults.
-            [89],
-            [92],
-            [96],
-            [97],
-            // Interface hooked property without a default.
-            [121],
-        ];
+        return self::getMarkedLines('// OK');
     }
 
     /**
-     * Verify no violations are thrown when the target version is below PHP 8.6.
+     * Get the line numbers of the fixture lines carrying a marker comment.
+     *
+     * The fixture is searched for the marker, so lines can be added or removed
+     * in the fixture without updating the expected line numbers here.
+     *
+     * @param string $marker The marker to search for, such as `// ERROR`.
+     *
+     * @return array<array<int>> One array per marked line, containing its line number.
+     */
+    private static function getMarkedLines($marker)
+    {
+        $fixture = \substr(__FILE__, 0, -\strlen('.php')) . '.inc';
+        $lines   = \file($fixture, \FILE_IGNORE_NEW_LINES);
+        if ($lines === false) {
+            throw new \RuntimeException('Unable to read the fixture file ' . $fixture);
+        }
+
+        $data = [];
+        foreach ($lines as $index => $content) {
+            if (\strpos($content, $marker) !== false) {
+                $data[] = [($index + 1)];
+            }
+        }
+
+        if (empty($data) === true) {
+            throw new \RuntimeException('No lines marked with "' . $marker . '" in ' . $fixture);
+        }
+
+        return $data;
+    }
+
+    /**
+     * Verify no notices are thrown at all.
      *
      * @return void
      */
-    public function testNoViolationsBelowPHP86()
+    public function testNoViolationsInFileOnValidVersion()
     {
         $file = $this->sniffFile(__FILE__, '8.6');
         $this->assertNoViolation($file);
