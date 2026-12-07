@@ -112,3 +112,50 @@ interface InterfaceWithHookedProperties {
     public int $hookedNoDefault { get; } // OK
     public readonly int $hookedReadonlyDefault = 35 { get; } // ERROR
 }
+
+// Untyped properties in a class that is not readonly: a default value is allowed.
+class UntypedProperties {
+    public $untypedDefault = 36; // OK
+    public $untypedNoDefault; // OK
+    var $untypedVar = 37; // OK
+}
+
+// Untyped readonly property: PHP rejects it with a fatal error (must have type).
+// The default value is flagged here, the missing type is not this sniff's concern.
+class UntypedReadonlyProperty {
+    public readonly $untypedReadonlyDefault = 38; // ERROR
+    public readonly $untypedReadonlyNoDefault; // OK
+}
+
+// Untyped properties in a readonly class (PHP 8.2+): every property is readonly.
+// The default value is flagged here, the missing type is not this sniff's concern.
+readonly class UntypedReadonlyClass {
+    public $untypedClassDefault = 39; // ERROR
+    public $untypedClassNoDefault; // OK
+}
+
+// Types used by the intersection and DNF cases below.
+interface IntersectionFirst {}
+interface IntersectionSecond {}
+interface IntersectionThird {}
+
+// Intersection types (PHP 8.1+).
+class IntersectionProperties {
+    public IntersectionFirst&IntersectionSecond $intersectionNoDefault; // OK
+    public readonly IntersectionFirst&IntersectionSecond $intersectionReadonlyNoDefault; // OK
+    // Fatal error in PHP (null default is not allowed for a non-nullable type), the readonly default is flagged here.
+    public readonly IntersectionFirst&IntersectionSecond $intersectionReadonlyDefault = null; // ERROR
+}
+
+// Disjunctive normal form types (PHP 8.2+).
+class DnfProperties {
+    public (IntersectionFirst&IntersectionSecond)|null $dnfNullDefault = null; // OK
+    public readonly (IntersectionFirst&IntersectionSecond)|null $dnfReadonlyNullDefault = null; // ERROR
+    public readonly (IntersectionFirst&IntersectionSecond)|IntersectionThird $dnfReadonlyNoDefault; // OK
+}
+
+// DNF types in a readonly class (PHP 8.2+): every property is readonly.
+readonly class DnfReadonlyClass {
+    public (IntersectionFirst&IntersectionSecond)|null $dnfClassDefault = null; // ERROR
+    public (IntersectionFirst&IntersectionSecond)|IntersectionThird $dnfClassNoDefault; // OK
+}
