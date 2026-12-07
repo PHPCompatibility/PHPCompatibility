@@ -21,18 +21,14 @@ use PHPCSUtils\Utils\Variables;
 /**
  * Detects readonly properties which have a default value.
  *
- * Readonly properties cannot have a default value. Declaring one is a compile-time error.
+ * Readonly properties cannot have a default value until PHP 8.6. Declaring one is a compile-time error.
  * This applies to properties declared with the `readonly` keyword and to all properties
  * declared in a readonly class.
  *
  * Constructor property promotion is not affected: a default value on a promoted
- * parameter is a parameter default, which is allowed.
+ * parameter is a parameter default, and not a property default, which is allowed.
  *
- * PHP version 8.1
- * PHP version 8.2
- * PHP version 8.3
- * PHP version 8.4
- * PHP version 8.5
+ * PHP version 8.6
  *
  * @link https://www.php.net/manual/en/language.oop5.properties.php#language.oop5.properties.readonly-properties
  * @link https://wiki.php.net/rfc/readonly_properties_v2
@@ -40,7 +36,7 @@ use PHPCSUtils\Utils\Variables;
  *
  * @since 10.0.0
  */
-final class ForbiddenReadonlyPropertyDefaultsSniff extends Sniff
+final class NewReadonlyPropertiesWithDefaultSniff extends Sniff
 {
 
     /**
@@ -68,12 +64,6 @@ final class ForbiddenReadonlyPropertyDefaultsSniff extends Sniff
      */
     public function process(File $phpcsFile, int $stackPtr): void
     {
-        // This should run between 8.1 (introduction of readonly)
-        // and 8.6 (default values are possible).
-        if (ScannedCode::shouldRunOnOrAbove('8.1') === false) {
-            return;
-        }
-
         if (ScannedCode::shouldRunOnOrBelow('8.5') === false) {
             return;
         }

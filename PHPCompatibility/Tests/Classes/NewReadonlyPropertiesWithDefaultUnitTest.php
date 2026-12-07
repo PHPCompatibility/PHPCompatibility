@@ -13,28 +13,28 @@ namespace PHPCompatibility\Tests\Classes;
 use PHPCompatibility\Tests\BaseSniffTestCase;
 
 /**
- * Test the ForbiddenReadonlyPropertyDefaults sniff.
+ * Test the NewReadonlyPropertiesWithDefault sniff.
  *
- * @group forbiddenReadonlyPropertyDefaults
+ * @group newReadonlyPropertiesWithDefault
  * @group classes
  *
- * @covers \PHPCompatibility\Sniffs\Classes\ForbiddenReadonlyPropertyDefaultsSniff
+ * @covers \PHPCompatibility\Sniffs\Classes\NewReadonlyPropertiesWithDefaultSniff
  *
  * @since 10.0.0
  */
-final class ForbiddenReadonlyPropertyDefaultsUnitTest extends BaseSniffTestCase
+final class NewReadonlyPropertiesWithDefaultUnitTest extends BaseSniffTestCase
 {
 
     /**
      * Verify that readonly properties with a default value are correctly detected.
      *
-     * @dataProvider dataForbiddenReadonlyPropertyDefaults
+     * @dataProvider dataNewReadonlyPropertiesWithDefault
      *
      * @param int $line The line number.
      *
      * @return void
      */
-    public function testForbiddenReadonlyPropertyDefaults($line)
+    public function testNewReadonlyPropertiesWithDefault($line)
     {
         $file = $this->sniffFile(__FILE__, '8.1');
         $this->assertError($file, $line, 'Readonly properties cannot have a default value.');
@@ -43,11 +43,11 @@ final class ForbiddenReadonlyPropertyDefaultsUnitTest extends BaseSniffTestCase
     /**
      * Data provider.
      *
-     * @see testForbiddenReadonlyPropertyDefaults()
+     * @see testNewReadonlyPropertiesWithDefault()
      *
      * @return array<array<int>>
      */
-    public static function dataForbiddenReadonlyPropertyDefaults()
+    public static function dataNewReadonlyPropertiesWithDefault()
     {
         return [
             // Readonly class (PHP 8.2+): every property is readonly.
