@@ -181,3 +181,44 @@ readonly class AsymmetricVisibilityReadonlyClass {
     public private(set) int $asymClassDefault = 46; // ERROR
     public private(set) int $asymClassNoDefault; // OK
 }
+
+// Modifier order for readonly and visibility: PHP accepts any order.
+class ModifierOrderReadonly {
+    public readonly int $orderPubRo = 47; // ERROR
+    readonly public int $orderRoPub = 48; // ERROR
+    readonly int $orderRo = 49; // ERROR
+}
+
+// Modifier order for static and visibility, without readonly: a default value is allowed.
+class ModifierOrderStatic {
+    static public int $orderStaticPub = 50; // OK
+    public static int $orderPubStatic = 51; // OK
+    public static int $orderPubStaticNoDefault; // OK
+}
+
+// Modifier order for readonly with asymmetric visibility.
+class ModifierOrderAsymmetric {
+    public private(set) readonly int $orderAsymA = 52; // ERROR
+    readonly public private(set) int $orderAsymB = 53; // ERROR
+    public readonly private(set) int $orderAsymC = 54; // ERROR
+    private(set) public int $orderAsymD = 55; // OK
+    private(set) readonly public int $orderAsymE = 56; // ERROR
+    readonly private(set) public int $orderAsymF = 57; // ERROR
+}
+
+// Modifier order for static with asymmetric visibility, without readonly: a default value is allowed.
+class ModifierOrderStaticAsymmetric {
+    static private(set) int $orderStaticAsymA = 58; // OK
+    private(set) static int $orderStaticAsymB = 59; // OK
+    public static private(set) int $orderStaticAsymC = 60; // OK
+}
+
+// Static and readonly together is fatal in PHP (Static property cannot be readonly) in every order.
+// The default value is flagged here, the static keyword is not this sniff's concern.
+class ModifierOrderStaticReadonly {
+    static readonly int $orderStaticRoA = 61; // ERROR
+    readonly static int $orderStaticRoB = 62; // ERROR
+    public static readonly int $orderStaticRoC = 63; // ERROR
+    readonly public static int $orderStaticRoD = 64; // ERROR
+    static readonly int $orderStaticRoNoDefault; // OK
+}
