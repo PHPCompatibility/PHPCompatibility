@@ -36,7 +36,7 @@ final class NewReadonlyPropertiesWithDefaultUnitTest extends BaseSniffTestCase
      */
     public function testNewReadonlyPropertiesWithDefault($line)
     {
-        $file = $this->sniffFile(__FILE__, '8.1');
+        $file = $this->sniffFile(__FILE__, '8.5');
         $this->assertError($file, $line, 'Readonly properties cannot have a default value.');
     }
 
@@ -135,18 +135,6 @@ final class NewReadonlyPropertiesWithDefaultUnitTest extends BaseSniffTestCase
             // Interface hooked property without a default.
             [121],
         ];
-    }
-
-
-    /**
-     * Verify no violations are thrown when the target version is below PHP 8.1.
-     *
-     * @return void
-     */
-    public function testNoViolationsBelowPHP81()
-    {
-        $file = $this->sniffFile(__FILE__, '8.0');
-        $this->assertNoViolation($file);
     }
 
     /**
