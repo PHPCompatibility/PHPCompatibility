@@ -247,3 +247,130 @@ readonly class MultiDeclarationReadonlyClass {
     public int $mdClassDefault = 73, $mdClassNoDefault; // ERRORS: 1
     public int $mdClassNoDefaultA, $mdClassNoDefaultB; // OK
 }
+
+// Anonymous classes: the same rules apply to their properties.
+$anonPlain = new class {
+    public int $anonPlainDefault = 77; // OK
+    public readonly int $anonRoDefault = 76; // ERROR
+    public readonly int $anonRoNoDefault; // OK
+};
+
+// Readonly anonymous class (PHP 8.3+): every property is readonly.
+$anonReadonlyClass = new readonly class {
+    public int $anonRoClassDefault = 78; // ERROR
+    public int $anonRoClassNoDefault; // OK
+};
+
+// Constructor property promotion in an anonymous class: parameter defaults are allowed.
+$anonConstructor = new class(79) {
+    public function __construct(public readonly int $anonPromoted = 80) {} // OK
+};
+
+// Anonymous class extending another class.
+$anonExtends = new class(81) extends ArrayObject {
+    public readonly int $anonExtendsDefault = 82; // ERROR
+};
+
+// Multiple property declaration in an anonymous class.
+$anonMulti = new class {
+    public readonly int $anonMultiDefault = 83, $anonMultiNoDefault; // ERRORS: 1
+};
+
+// Asymmetric visibility in an anonymous class.
+$anonAsym = new class {
+    public private(set) readonly int $anonAsymDefault = 84; // ERROR
+};
+
+// Anonymous class implementing an interface, with a method.
+$anonInterface = new class implements Countable {
+    public readonly int $anonInterfaceDefault = 85; // ERROR
+    public function count(): int {
+        return 86;
+    }
+};
+
+// An anonymous class inside a readonly class is not readonly itself: its default value is allowed.
+readonly class AnonInsideReadonly {
+    public function make() {
+        return new class {
+            public int $anonInsideDefault = 87; // OK
+        };
+    }
+}
+
+// Nested anonymous classes: each class is checked on its own properties.
+$nestedOuter = new class {
+    public readonly int $nestedOuterDefault = 88; // ERRORS: 1
+    public int $nestedOuterPlain = 89; // OK
+    public function make() {
+        return new class {
+            public readonly int $nestedInnerDefault = 90; // ERRORS: 1
+            public int $nestedInnerPlain = 91; // OK
+        };
+    }
+};
+
+// A readonly outer class does not make an inner anonymous class readonly.
+$nestedReadonlyOuter = new readonly class {
+    public int $nestedRoOuterDefault = 92; // ERRORS: 1
+    public function make() {
+        return new class {
+            public int $nestedRoOuterPlainInner = 93; // OK
+        };
+    }
+};
+
+// A readonly inner class does not make the outer anonymous class readonly.
+$nestedReadonlyInner = new class {
+    public int $nestedPlainOuter = 94; // OK
+    public function make() {
+        return new readonly class {
+            public int $nestedRoInnerDefault = 95; // ERRORS: 1
+            public int $nestedRoInnerNoDefault; // OK
+        };
+    }
+};
+
+// Three levels: the readonly class is the innermost one.
+$nestedDeep = new class {
+    public function make() {
+        return new class {
+            public function make() {
+                return new readonly class {
+                    public int $nestedDeepDefault = 96; // ERRORS: 1
+                };
+            }
+        };
+    }
+};
+
+// Inline comments in unexpected places. Each declaration is valid PHP.
+class CommentedProperties {
+    public /* 1 */ readonly /* 2 */ int /* 3 */ $c1 /* 4 */ = /* 5 */ 97; // ERROR
+    public readonly int $c2 /* before eq */ = 98 /* after value */; // ERROR
+    public readonly int $c3 = // ERROR
+        99;
+    public /* a */ readonly /* b */ int
+        // between type and name
+        $c4 = 100; // ERROR
+    public readonly int $c5 /* , $x = 0 */ = 101, $c5b; // ERRORS: 1
+    public readonly int $c9 /* no default */; // OK
+    public readonly int $c10 /* = 105; */; // OK
+    public readonly int $c11 /* , */ = 106, $c11b; // ERRORS: 1
+    public readonly int $c12 = 107 // trailing ; comment // ERROR
+        ;
+}
+
+// A comment between the readonly keyword and the class keyword.
+readonly /* 6 */ class CommentedReadonlyClass {
+    public int $c6 = 102; // ERROR
+    public int $c6Plain; // OK
+}
+
+$commentedAnonReadonly = new readonly /* 7 */ class {
+    public int $c7 = 103; // ERROR
+};
+
+$commentedAnonNew = new /* 8 */ class {
+    public readonly int $c8 = 104; // ERROR
+};

@@ -11,6 +11,7 @@
 namespace PHPCompatibility\Sniffs\Classes;
 
 use PHP_CodeSniffer\Files\File;
+use PHP_CodeSniffer\Util\Tokens;
 use PHPCompatibility\Helpers\ScannedCode;
 use PHPCompatibility\Sniff;
 use PHPCSUtils\Exceptions\ValueError;
@@ -118,7 +119,8 @@ final class NewReadonlyPropertiesWithDefaultSniff extends Sniff
         }
 
         if ($tokens[$stackPtr]['code'] === \T_ANON_CLASS) {
-            $prevToken = $phpcsFile->findPrevious(\T_WHITESPACE, ($stackPtr - 1), null, true);
+            // Skip comments as well as whitespace, so `new readonly /* c */ class` is still detected.
+            $prevToken = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
             return ($prevToken !== false && $tokens[$prevToken]['code'] === \T_READONLY);
         }
 
