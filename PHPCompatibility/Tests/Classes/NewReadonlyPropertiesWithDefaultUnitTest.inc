@@ -159,3 +159,25 @@ readonly class DnfReadonlyClass {
     public (IntersectionFirst&IntersectionSecond)|null $dnfClassDefault = null; // ERROR
     public (IntersectionFirst&IntersectionSecond)|IntersectionThird $dnfClassNoDefault; // OK
 }
+
+// Asymmetric visibility (PHP 8.4+) without readonly: a default value is allowed.
+class AsymmetricVisibilityProperties {
+    public private(set) int $asymDefault = 40; // OK
+    public private(set) int $asymNoDefault; // OK
+    private(set) int $asymSetOnly = 41; // OK
+    public private(set) int $asymMultiFirst = 42, $asymMultiSecond = 43; // OK
+    public private(set) ?int $asymNullable = null; // OK
+}
+
+// Asymmetric visibility combined with readonly: the default value is flagged, the no-default one is not.
+class AsymmetricVisibilityReadonlyProperties {
+    public protected(set) readonly int $asymReadonlyDefault = 44; // ERROR
+    public protected(set) readonly int $asymReadonlyNoDefault; // OK
+    public private(set) readonly int $asymReadonlyPrivateDefault = 45; // ERROR
+}
+
+// Asymmetric visibility in a readonly class (PHP 8.2+): every property is readonly.
+readonly class AsymmetricVisibilityReadonlyClass {
+    public private(set) int $asymClassDefault = 46; // ERROR
+    public private(set) int $asymClassNoDefault; // OK
+}
