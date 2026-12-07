@@ -81,6 +81,33 @@ final class NewReadonlyPropertiesWithDefaultUnitTest extends BaseSniffTestCase
     }
 
     /**
+     * Get the line numbers and expected error counts of the fixture lines carrying an `// ERRORS: N` marker.
+     *
+     * @return array<array<int>> One array per marked line: the line number, then the expected count.
+     */
+    private static function getMarkedCounts()
+    {
+        $fixture = \substr(__FILE__, 0, -\strlen('.php')) . '.inc';
+        $lines   = \file($fixture, \FILE_IGNORE_NEW_LINES);
+        if ($lines === false) {
+            throw new \RuntimeException('Unable to read the fixture file ' . $fixture);
+        }
+
+        $data = [];
+        foreach ($lines as $index => $content) {
+            if (\preg_match('`// ERRORS: (\d+)`', $content, $matches) === 1) {
+                $data[] = [($index + 1), (int) $matches[1]];
+            }
+        }
+
+        if (empty($data) === true) {
+            throw new \RuntimeException('No lines marked with "// ERRORS: N" in ' . $fixture);
+        }
+
+        return $data;
+    }
+
+    /**
      * Get the line numbers of the fixture lines carrying a marker comment.
      *
      * The fixture is searched for the marker, so lines can be added or removed
@@ -110,6 +137,37 @@ final class NewReadonlyPropertiesWithDefaultUnitTest extends BaseSniffTestCase
         }
 
         return $data;
+    }
+
+    /**
+     * Verify that each default value in a multiple property declaration is reported once.
+     *
+     * @dataProvider dataMultiDeclarationErrorCount
+     *
+     * @param int $line  The line number.
+     * @param int $count The number of errors expected on that line.
+     *
+     * @return void
+     */
+    public function testMultiDeclarationErrorCount($line, $count)
+    {
+        $file   = $this->sniffFile(__FILE__, '8.5');
+        $errors = $this->gatherErrors($file);
+
+        $this->assertArrayHasKey($line, $errors, 'No error found on line ' . $line);
+        $this->assertCount($count, $errors[$line], 'Unexpected number of errors on line ' . $line);
+    }
+
+    /**
+     * Data provider.
+     *
+     * @see testMultiDeclarationErrorCount()
+     *
+     * @return array<array<int>>
+     */
+    public static function dataMultiDeclarationErrorCount()
+    {
+        return self::getMarkedCounts();
     }
 
     /**

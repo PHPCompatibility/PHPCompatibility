@@ -222,3 +222,28 @@ class ModifierOrderStaticReadonly {
     readonly public static int $orderStaticRoD = 64; // ERROR
     static readonly int $orderStaticRoNoDefault; // OK
 }
+
+// Multiple property declarations in one statement, all readonly, mixing defaults and no defaults.
+// The marker ERRORS gives the number of defaults on that line, each one is one error.
+class MultiDeclarationReadonly {
+    public readonly int $mdDefaultFirst = 65, $mdNoDefaultSecond; // ERRORS: 1
+    public readonly int $mdNoDefaultFirst, $mdDefaultSecond = 66; // ERRORS: 1
+    public readonly int $mdDefaultA = 67, $mdNoDefaultB, $mdDefaultC = 68; // ERRORS: 2
+    public readonly int $mdNoDefaultX, $mdNoDefaultY, $mdDefaultZ = 69; // ERRORS: 1
+    public readonly int $mdAllDefaultOne = 70, $mdAllDefaultTwo = 71; // ERRORS: 2
+    public readonly int $mdNoneA, $mdNoneB; // OK
+    public readonly array $mdArrayDefault = [74, 75], $mdArrayNoDefault; // ERRORS: 1
+}
+
+// Multiple declarations spread over several lines.
+class MultiDeclarationReadonlyMultiline {
+    public readonly int
+        $mdLineOne = 72, // ERRORS: 1
+        $mdLineTwo; // OK
+}
+
+// Multiple declarations in a readonly class (PHP 8.2+): every property is readonly.
+readonly class MultiDeclarationReadonlyClass {
+    public int $mdClassDefault = 73, $mdClassNoDefault; // ERRORS: 1
+    public int $mdClassNoDefaultA, $mdClassNoDefaultB; // OK
+}
