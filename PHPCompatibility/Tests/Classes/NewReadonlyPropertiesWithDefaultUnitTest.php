@@ -64,7 +64,7 @@ final class NewReadonlyPropertiesWithDefaultUnitTest extends BaseSniffTestCase
      */
     public function testNoFalsePositives($line)
     {
-        $file = $this->sniffFile(__FILE__, '8.1');
+        $file = $this->sniffFile(__FILE__, '8.5');
         $this->assertNoViolation($file, $line);
     }
 

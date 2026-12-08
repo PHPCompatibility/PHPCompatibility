@@ -17,6 +17,7 @@ use PHPCompatibility\Sniff;
 use PHPCSUtils\Exceptions\ValueError;
 use PHPCSUtils\Tokens\Collections;
 use PHPCSUtils\Utils\ObjectDeclarations;
+use PHPCSUtils\Utils\Parentheses;
 use PHPCSUtils\Utils\Variables;
 
 /**
@@ -72,12 +73,27 @@ final class NewReadonlyPropertiesWithDefaultSniff extends Sniff
         $tokens          = $phpcsFile->getTokens();
         $isReadonlyClass = $this->isReadonlyClass($phpcsFile, $stackPtr);
 
+        $skipUntil    = -1;
         $ooProperties = ObjectDeclarations::getDeclaredProperties($phpcsFile, $stackPtr);
-        foreach ($ooProperties as $varToken) {
+        foreach ($ooProperties as $propertyName => $varToken) {
+            if ($varToken < $skipUntil) {
+                // Already handled as part of a constructor's promoted parameters.
+                continue;
+            }
+
             try {
                 $properties = Variables::getMemberProperties($phpcsFile, $varToken);
             } catch (ValueError $e) {
                 // Constructor property promotion. A default value on a promoted parameter is allowed.
+                // All the other promoted parameters are in the same signature, so skip to its closing parenthesis.
+                $deepestOpen = Parentheses::getLastOpener($phpcsFile, $varToken);
+                if ($deepestOpen !== false
+                    && Parentheses::isOwnerIn($phpcsFile, $deepestOpen, \T_FUNCTION) === true
+                    && isset($tokens[$deepestOpen]['parenthesis_closer']) === true
+                ) {
+                    $skipUntil = $tokens[$deepestOpen]['parenthesis_closer'];
+                }
+
                 continue;
             }
 
@@ -121,7 +137,7 @@ final class NewReadonlyPropertiesWithDefaultSniff extends Sniff
         if ($tokens[$stackPtr]['code'] === \T_ANON_CLASS) {
             // Skip comments as well as whitespace, so `new readonly /* c */ class` is still detected.
             $prevToken = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
-            return ($prevToken !== false && $tokens[$prevToken]['code'] === \T_READONLY);
+            return ($tokens[$prevToken]['code'] === \T_READONLY);
         }
 
         // Interfaces, traits and enums cannot be declared readonly.
@@ -145,24 +161,7 @@ final class NewReadonlyPropertiesWithDefaultSniff extends Sniff
     {
         $tokens = $phpcsFile->getTokens();
 
-        $endTokens = [
-            \T_COMMA               => true,
-            \T_SEMICOLON           => true,
-            \T_OPEN_CURLY_BRACKET  => true,
-            \T_CLOSE_CURLY_BRACKET => true,
-            \T_CLOSE_TAG           => true,
-        ];
-
-        for ($i = ($varToken + 1); isset($tokens[$i]); $i++) {
-            if ($tokens[$i]['code'] === \T_EQUAL) {
-                return true;
-            }
-
-            if (isset($endTokens[$tokens[$i]['code']]) === true) {
-                return false;
-            }
-        }
-
-        return false;
+        $nextNonEmpty = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($varToken + 1), null, true);
+        return ($nextNonEmpty !== false && $tokens[$nextNonEmpty]['code'] === \T_EQUAL);
     }
 }

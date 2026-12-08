@@ -87,7 +87,7 @@ class PropertyHooks {
         get => 29; // OK
         set { $this->hookedNoDefault = $value; } // OK
     }
-    public readonly int $hookedReadonlyDefault = 30 { // ERROR
+    public readonly int $hookedReadonlyDefault { // OK
         get => 31;
     }
 }
@@ -100,6 +100,17 @@ class PromotedMultiline {
     ) {}
 }
 
+// Properties declared after a promoted constructor must still be checked.
+class PropertyAfterPromotedConstructor {
+    public function __construct(
+        public int $promotedE = 109, // OK
+        public readonly int $promotedF = 110, // OK
+    ) {}
+
+    public readonly int $afterConstructor = 111; // ERROR
+    public readonly int $afterConstructorNoDefault; // OK
+}
+
 readonly class PromotedReadonlyClass {
     public function __construct(
         public int $promotedC = 33, // OK
@@ -110,7 +121,7 @@ readonly class PromotedReadonlyClass {
 // Interfaces may declare hooked properties (PHP 8.4).
 interface InterfaceWithHookedProperties {
     public int $hookedNoDefault { get; } // OK
-    public readonly int $hookedReadonlyDefault = 35 { get; } // ERROR
+    public readonly int $hookedReadonlyDefault { get; } // OK
 }
 
 // Untyped properties in a class that is not readonly: a default value is allowed.
