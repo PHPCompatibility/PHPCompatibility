@@ -37,7 +37,7 @@ final class NewReadonlyPropertiesWithDefaultUnitTest extends BaseSniffTestCase
     public function testNewReadonlyPropertiesWithDefault($line)
     {
         $file = $this->sniffFile(__FILE__, '8.5');
-        $this->assertError($file, $line, 'Readonly properties cannot have a default value.');
+        $this->assertError($file, $line, 'Readonly properties cannot have a default value in PHP 8.5 or earlier.');
     }
 
     /**
