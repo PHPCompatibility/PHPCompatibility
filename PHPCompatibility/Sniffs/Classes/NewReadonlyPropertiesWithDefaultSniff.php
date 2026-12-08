@@ -94,7 +94,7 @@ final class NewReadonlyPropertiesWithDefaultSniff extends Sniff
                 'Readonly properties cannot have a default value. Property %s has a default value.',
                 $varToken,
                 'Found',
-                [$tokens[$varToken]['content']]
+                [$propertyName]
             );
         }
     }
