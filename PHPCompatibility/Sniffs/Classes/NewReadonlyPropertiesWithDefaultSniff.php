@@ -91,7 +91,7 @@ final class NewReadonlyPropertiesWithDefaultSniff extends Sniff
             }
 
             $phpcsFile->addError(
-                'Readonly properties cannot have a default value. Property %s has a default value.',
+                'Readonly properties cannot have a default value in PHP 8.5 or earlier. Found default value for property: %s.',
                 $varToken,
                 'Found',
                 [$propertyName]
