@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<documentation xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="https://phpcsstandards.github.io/PHPCSDevTools/phpcsdocs.xsd"
+    title="New Non-Capturing Catch"
+    >
+    <standard>
+    <![CDATA[
+    Catching exceptions without capturing them to a variable is supported since PHP 8.0.
+    ]]>
+    </standard>
+    <code_comparison>
+        <code title="Cross-version compatible: exception captured to a variable.">
+        <![CDATA[
+try {
+    return doSomethingWhichMayThrow();
+} catch (Exception <em>$e</em>) {
+    return false;
+}
+        ]]>
+        </code>
+        <code title="PHP &gt;= 8.0: exception not captured to a variable.">
+        <![CDATA[
+try {
+    return doSomethingWhichMayThrow();
+} catch (Exception<em></em>) {
+    return false;
+}
+        ]]>
+        </code>
+    </code_comparison>
+</documentation>
