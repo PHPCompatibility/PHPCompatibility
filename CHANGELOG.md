@@ -38,8 +38,9 @@ Legend to the icons used: https://github.com/PHPCompatibility/PHPCompatibility/p
 
 ## [Unreleased]
 
-_Nothing yet._
-
+### Added
+- PHP 8.6:
+    * :star2: New `PHPCompatibility.Classes.NewReadonlyPropertiesWithDefaultSniff` sniff. Readonly properties (and all properties of a readonly class) may have a default value since PHP 8.6.
 
 ## [10.0.0-alpha3] - 2026-11-17
 
