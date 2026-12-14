@@ -1,11 +1,13 @@
 <?xml version="1.0"?>
 <documentation xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="https://phpcsstandards.github.io/PHPCSDevTools/phpcsdocs.xsd"
-    title="New Objects in define()"
+    title="New Class Instantiations in define()"
     >
     <standard>
     <![CDATA[
     Passing an object as the value when declaring constants using define() is supported since PHP 8.1. This includes objects within an array value.
+
+    Note: this sniff cannot detect all uses of this change. It can only detect class instantiations directly within the define() call, not objects assigned to a variable beforehand.
     ]]>
     </standard>
     <code_comparison>
@@ -14,7 +16,7 @@
 define('MY_CONSTANT', <em>10</em>);
         ]]>
         </code>
-        <code title="PHP &gt;= 8.1: passing an object as the value.">
+        <code title="PHP &gt;= 8.1: class instantiation in the value.">
         <![CDATA[
 define('MY_CONSTANT', <em>new Foo()</em>);
 define('MY_ARRAY', [<em>new Foo()</em>]);
