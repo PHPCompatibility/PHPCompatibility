@@ -7,7 +7,7 @@
     <![CDATA[
     Passing an object as the value when declaring constants using define() is supported since PHP 8.1. This includes objects within an array value.
 
-    Note: this sniff cannot detect all uses of this change. It can only detect class instantiations directly within the define() call, not objects assigned to a variable beforehand.
+    The sniff will detect class instantiations using the `new` keyword inside function calls to the `define()` function.
     ]]>
     </standard>
     <code_comparison>
