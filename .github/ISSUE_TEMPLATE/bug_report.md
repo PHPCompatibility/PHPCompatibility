@@ -1,6 +1,6 @@
 ---
 name: "\U0001F41B Bug report for sniffs"
-about: I got unexpected behavior and think it is a bug.
+about: I got unexpected behaviour and think it is a bug.
 title: ''
 ---
 
@@ -13,7 +13,7 @@ BUG REPORTS WHICH CANNOT BE REPRODUCED BASED ON THE INFORMATION PROVIDED WILL BE
 <!-- Provide a clear and concise description of the problem you are experiencing. -->
 
 
-## Given the following reproduction Scenario
+## Given the following reproduction scenario
 <!-- Please provide example code that allows us to reproduce the issue. Do NOT paste screenshots of code! -->
 
 The issue happens when running this command:
@@ -38,12 +38,12 @@ phpcs -ps file.php --standard=PHPCompatibility --runtime-set testVersion #.#-
 
 
 ### I'd expect the following behaviour
-<!-- What was the expected (correct) behavior? -->
+<!-- What was the expected (correct) behaviour? -->
 
 
 ### Instead this happened
 <!--
-What is the current (buggy) behavior?
+What is the current (buggy) behaviour?
 Please provide as much information as possible and relevant.
 
 Whenever possible, include the error message and the error code for the sniff that is being
