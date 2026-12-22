@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<documentation xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="https://phpcsstandards.github.io/PHPCSDevTools/phpcsdocs.xsd"
+    title="New Readonly Properties With Default Values"
+    >
+    <standard>
+    <![CDATA[
+    Declaring a readonly property with a default value is allowed since PHP 8.6.
+    ]]>
+    </standard>
+    <code_comparison>
+        <code title="Cross-version compatible: readonly properties without default value, or non-readonly with a default value. This apply to individual properties in a class, or to every property in when the whole class is readonly.">
+        <![CDATA[
+class Foo {
+    public readonly string $property;
+}
+
+class Bar {
+    public string $property = "def";
+}
+
+readonly class BarBar {
+    public string $property;
+}
+        ]]>
+        </code>
+        <code title="PHP &gt;= 8.6: readonly property with a default value.">
+        <![CDATA[
+class Foo {
+    public readonly string $property <em>= "abc"</em>;
+}
+
+class Bar {
+    public <em>readonly</em> string $property = "def";
+}
+
+readonly class BarBar {
+    public string $property = "ghi";
+}
+        ]]>
+        </code>
+    </code_comparison>
+</documentation>
